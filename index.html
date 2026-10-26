@@ -1,0 +1,662 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CV Studio Pro — Generator CV & Surat Lamaran Pekerjaan Profesional (1 Halaman A4)</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Lora:ital,wght@0,500;0,700;1,400&family=Merriweather:ital,wght@0,400;0,700;0,900;1,400&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+
+  <!-- TOP NAVIGATION BAR -->
+  <header class="app-topbar">
+    <div class="brand-wrap">
+      <div class="brand-logo">CV</div>
+      <div>
+        <div class="brand-title">CV STUDIO PRO • CV & SURAT LAMARAN KERJA</div>
+        <div class="brand-sub">Overleaf • Harvard • Kinobi • Canva • Figma • Enhancv • Novoresume • BUMN • Cover Letter</div>
+      </div>
+    </div>
+
+    <div class="topbar-tabs">
+      <button type="button" class="app-tab-btn active" data-tab="wizard" onclick="switchAppTab('wizard')">
+        📝 Wawancara CV (10 Tahap)
+      </button>
+      <button type="button" class="app-tab-btn" data-tab="chat" onclick="switchAppTab('chat')">
+        💬 Chat HRD Interaktif
+      </button>
+      <button type="button" class="app-tab-btn" data-tab="templates" onclick="switchAppTab('templates')">
+        🎨 16 Template CV
+      </button>
+      <button type="button" class="app-tab-btn" data-tab="coverletter" onclick="switchAppTab('coverletter')">
+        ✉️ Surat Lamaran Kerja (6 Template)
+      </button>
+    </div>
+
+    <div class="topbar-actions">
+      <button type="button" class="btn-ui" onclick="resetBlankCVForInterview()" title="Kosongkan form dan mulai mengisi data Anda dari nol">
+        ✨ Mulai Data Baru
+      </button>
+      <button type="button" class="btn-ui" onclick="exportCVJson()" title="Simpan file backup data CV (.json)">
+        💾 Simpan Data
+      </button>
+      <label class="btn-ui" style="margin:0;cursor:pointer;" title="Muat file data CV (.json)">
+        📂 Muat Data
+        <input type="file" accept=".json" style="display:none;" onchange="importCVJson(event)" />
+      </label>
+      <button type="button" class="btn-ui btn-primary-print" onclick="printCVDocument()">
+        🖨️ Cetak / Download PDF (A4)
+      </button>
+    </div>
+  </header>
+
+  <!-- MAIN SPLIT WORKSPACE -->
+  <div class="studio-workspace">
+
+    <!-- LEFT PANEL: INTERVIEW WIZARD / CHAT INTERVIEWER / TEMPLATE GALLERY -->
+    <aside class="studio-left">
+
+      <!-- ==================================================================
+           VIEW 1: 10-STEP GUIDED INTERVIEW WIZARD
+           ================================================================== -->
+      <div id="view-wizard" class="app-panel-view active">
+
+        <!-- CV SCORE & ATS METER -->
+        <div class="score-banner">
+          <div class="score-row">
+            <span>📊 Skor Kekuatan CV & Kesiapan ATS</span>
+            <span id="cvScoreValue" style="color:#10b981;">95/100</span>
+          </div>
+          <div class="score-track">
+            <div id="cvScoreBarFill" class="score-fill"></div>
+          </div>
+          <div id="cvScoreTipText" class="score-tip">✨ CV siap digunakan!</div>
+        </div>
+
+        <!-- CONTOH PRESET INSTAN -->
+        <div style="font-size:11px;font-weight:700;color:#94a3b8;margin-bottom:5px;display:flex;justify-content:space-between;align-items:center;">
+          <span>⚡ PILIH CONTOH ISIAN LENGKAP INSTAN:</span>
+          <span style="color:#6ee7b7;font-size:10.5px;">6 Profil (Indo & English)</span>
+        </div>
+        <div class="preset-bar">
+          <button type="button" class="preset-btn" onclick="loadPresetProfile('banking')">🏦 Bank / BUMN (ID)</button>
+          <button type="button" class="preset-btn" onclick="loadPresetProfile('creativeTech')">🎨 Kreatif / Tech (ID)</button>
+          <button type="button" class="preset-btn" onclick="loadPresetProfile('freshgrad')">🎓 Freshgrad MT (ID)</button>
+          <button type="button" class="preset-btn preset-btn-en" onclick="loadPresetProfile('englishTech')">🇬🇧 Global Tech (EN)</button>
+          <button type="button" class="preset-btn preset-btn-en" onclick="loadPresetProfile('englishBusiness')">🇬🇧 Consulting/Finance (EN)</button>
+          <button type="button" class="preset-btn preset-btn-en" onclick="loadPresetProfile('englishFreshgrad')">🇬🇧 Global Graduate (EN)</button>
+        </div>
+
+        <!-- STEPPER PILLS -->
+        <div id="wizardStepperNav" class="wiz-stepper-scroll"></div>
+
+        <!-- CURRENT STEP HEADER -->
+        <div class="wiz-head-box">
+          <h2 id="wizCurrentTitle">Tahap 1/10: Target Karir & Gaya CV</h2>
+          <p id="wizCurrentSubtitle">Tentukan bidang kerja, bahasa, dan gaya CV Anda</p>
+        </div>
+
+        <!-- TAHAP 1: TARGET KARIR & GAYA -->
+        <div class="wiz-step-pane active" data-step="1">
+          <div class="form-group">
+            <label>Bidang Industri / Target Lamaran Anda</label>
+            <input type="text" id="inp_industry" placeholder="Contoh: Perbankan, BUMN, Startup Tech, Kreatif, Administrasi..." oninput="onStaticInputChange()">
+          </div>
+          <div class="form-grid-2">
+            <div class="form-group">
+              <label>Bahasa Label CV</label>
+              <select id="inp_lang" onchange="onStaticInputChange()">
+                <option value="id">🇮🇩 Bahasa Indonesia</option>
+                <option value="en">🇬🇧 English (Internasional)</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label>Kepadatan Ukuran Teks</label>
+              <select id="inp_fontSize" onchange="onStaticInputChange()">
+                <option value="compact">Padat (Muat Banyak di 1 Halaman)</option>
+                <option value="normal" selected>Normal (Proporsional Standar)</option>
+                <option value="spacious">Lega (Nyaman Dibaca)</option>
+              </select>
+            </div>
+          </div>
+          <div class="form-group">
+            <label>Jenis Huruf (Tipografi CV)</label>
+            <select id="inp_fontFamily" onchange="onStaticInputChange()">
+              <option value="'Plus Jakarta Sans', sans-serif">Plus Jakarta Sans (Modern Korporat & Kreatif)</option>
+              <option value="'Inter', sans-serif">Inter (Tech, Startup & UI/UX Clean)</option>
+              <option value="'Merriweather', Georgia, serif">Merriweather Serif (Harvard, LaTeX & Eksekutif)</option>
+              <option value="'Lora', Georgia, serif">Lora Editorial (Elegan & Akademik)</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>Warna Aksen Utama CV</label>
+            <div class="color-swatches">
+              <button type="button" class="swatch-dot" style="background:#111827" onclick="setAccentColorPreset('#111827')" title="Hitam Klasik ATS"></button>
+              <button type="button" class="swatch-dot" style="background:#1e40af" onclick="setAccentColorPreset('#1e40af')" title="Biru Korporat / Bank"></button>
+              <button type="button" class="swatch-dot" style="background:#0f766e" onclick="setAccentColorPreset('#0f766e')" title="Teal Eksekutif"></button>
+              <button type="button" class="swatch-dot" style="background:#be185d" onclick="setAccentColorPreset('#be185d')" title="Magenta Kreatif"></button>
+              <button type="button" class="swatch-dot" style="background:#6d28d9" onclick="setAccentColorPreset('#6d28d9')" title="Ungu Figma/Tech"></button>
+              <button type="button" class="swatch-dot" style="background:#047857" onclick="setAccentColorPreset('#047857')" title="Emerald Modern"></button>
+              <button type="button" class="swatch-dot" style="background:#b45309" onclick="setAccentColorPreset('#b45309')" title="Emas / Amber BUMN"></button>
+              <button type="button" class="swatch-dot" style="background:#be123c" onclick="setAccentColorPreset('#be123c')" title="Merah Editorial"></button>
+              <input type="color" id="inp_accentColor" value="#1e40af" onchange="onStaticInputChange()" style="width:36px;height:28px;border:none;background:none;cursor:pointer;">
+            </div>
+          </div>
+        </div>
+
+        <!-- TAHAP 2: IDENTITAS DIRI & FOTO -->
+        <div class="wiz-step-pane" data-step="2">
+          <div class="form-group">
+            <label>Nama Lengkap & Gelar</label>
+            <input type="text" id="inp_fullName" placeholder="Contoh: Rizky Pratama Wijaya, S.E." oninput="onStaticInputChange()">
+          </div>
+          <div class="form-group">
+            <label>Headline Profesional / Posisi yang Dilamar</label>
+            <input type="text" id="inp_jobTitle" placeholder="Contoh: Relationship Manager & Credit Analyst" oninput="onStaticInputChange()">
+          </div>
+          <div class="form-grid-2">
+            <div class="form-group">
+              <label>Nomor Telepon / WhatsApp</label>
+              <input type="text" id="inp_phone" placeholder="+62 812-xxxx-xxxx" oninput="onStaticInputChange()">
+            </div>
+            <div class="form-group">
+              <label>Alamat Email Profesional</label>
+              <input type="email" id="inp_email" placeholder="nama@email.com" oninput="onStaticInputChange()">
+            </div>
+          </div>
+          <div class="form-group">
+            <label>Kota Domisili / Alamat Singkat</label>
+            <input type="text" id="inp_location" placeholder="Contoh: Jakarta Selatan, DKI Jakarta" oninput="onStaticInputChange()">
+          </div>
+          <div class="form-grid-2">
+            <div class="form-group">
+              <label>Link LinkedIn (Opsional)</label>
+              <input type="text" id="inp_linkedin" placeholder="linkedin.com/in/username" oninput="onStaticInputChange()">
+            </div>
+            <div class="form-group">
+              <label>Website / Portofolio / GitHub (Opsional)</label>
+              <input type="text" id="inp_portfolio" placeholder="portofolio.id / behance.net/..." oninput="onStaticInputChange()">
+            </div>
+          </div>
+
+          <div class="dyn-card" style="margin-top:10px;">
+            <div class="dyn-card-head"><strong>📋 Data Pribadi Tambahan (Untuk BUMN / Perbankan / Instansi Indonesia)</strong></div>
+            <div class="form-grid-2">
+              <div>
+                <label>Tempat, Tanggal Lahir</label>
+                <input type="text" id="inp_birthPlaceDate" placeholder="Bandung, 14 Mei 1998" oninput="onStaticInputChange()">
+              </div>
+              <div>
+                <label>Jenis Kelamin</label>
+                <input type="text" id="inp_gender" placeholder="Laki-laki / Perempuan" oninput="onStaticInputChange()">
+              </div>
+              <div>
+                <label>Status Pernikahan</label>
+                <input type="text" id="inp_maritalStatus" placeholder="Belum Menikah / Menikah" oninput="onStaticInputChange()">
+              </div>
+              <div>
+                <label>Kewarganegaraan</label>
+                <input type="text" id="inp_nationality" placeholder="Indonesia" oninput="onStaticInputChange()">
+              </div>
+            </div>
+          </div>
+
+          <div class="dyn-card">
+            <div class="dyn-card-head">
+              <strong>📷 Foto Profil Formal / Kreatif</strong>
+              <label style="display:flex;align-items:center;gap:6px;margin:0;cursor:pointer;">
+                <input type="checkbox" id="inp_showPhoto" onchange="onStaticInputChange()"> Tampilkan Foto di CV
+              </label>
+            </div>
+            <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
+              <input type="file" accept="image/*" onchange="handlePhotoUpload(event)" style="flex:1;font-size:12px;">
+              <button type="button" class="btn-mini btn-del" onclick="removePhoto()">Hapus Foto</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- TAHAP 3: DESKRIPSI DIRI (SUMMARY) -->
+        <div class="wiz-step-pane" data-step="3">
+          <div class="dyn-card" style="margin-bottom:12px;">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;flex-wrap:wrap;gap:6px;">
+              <div style="font-size:12px;font-weight:700;color:#e2e8f0;">
+                💡 <strong>Generator & Bank Inspirasi Deskripsi Diri:</strong>
+              </div>
+              <button type="button" class="btn-mini btn-polish" onclick="toggleSummaryLibraryModal(true)" style="background:#1e40af;color:#fff;border-color:#3b82f6;">
+                📖 Buka Bank Inspirasi Deskripsi Diri (10+ Contoh)
+              </button>
+            </div>
+            <div style="font-size:11px;color:#94a3b8;margin-bottom:8px;">
+              Bingung menulis deskripsi diri? Klik tombol di bawah untuk membuat paragraf otomatis sesuai gaya & bahasa yang Anda inginkan:
+            </div>
+            <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:6px;">
+              <span style="font-size:11px;font-weight:700;color:#60a5fa;align-self:center;">🇮🇩 Indo:</span>
+              <button type="button" class="btn-mini btn-polish" onclick="generateSmartSummary('executive')">✨ Eksekutif / Pro</button>
+              <button type="button" class="btn-mini btn-polish" onclick="generateSmartSummary('freshgrad')">🎓 Fresh Graduate</button>
+              <button type="button" class="btn-mini btn-polish" onclick="generateSmartSummary('creative')">🎨 Kreatif / Startup</button>
+            </div>
+            <div style="display:flex;gap:6px;flex-wrap:wrap;">
+              <span style="font-size:11px;font-weight:700;color:#34d399;align-self:center;">🇬🇧 English:</span>
+              <button type="button" class="btn-mini btn-polish" onclick="generateSmartSummary('en-executive')" style="border-color:#059669;color:#6ee7b7;">🇬🇧 Corporate Executive</button>
+              <button type="button" class="btn-mini btn-polish" onclick="generateSmartSummary('en-tech')" style="border-color:#2563eb;color:#93c5fd;">🇬🇧 Tech / Software Engineer</button>
+              <button type="button" class="btn-mini btn-polish" onclick="generateSmartSummary('en-data')" style="border-color:#7c3aed;color:#c4b5fd;">🇬🇧 Data & Analytics</button>
+              <button type="button" class="btn-mini btn-polish" onclick="generateSmartSummary('en-freshgrad')" style="border-color:#059669;color:#6ee7b7;">🇬🇧 Global Fresh Graduate</button>
+            </div>
+          </div>
+          <div class="form-group">
+            <label>Deskripsi Diri / Ringkasan Profesional (Tentang Saya)</label>
+            <textarea id="inp_summary" rows="6" placeholder="Ceritakan pengalaman, keahlian utama, pencapaian terbaik, dan nilai tambah yang Anda tawarkan kepada perusahaan (Bahasa Indonesia atau English)..." oninput="onStaticInputChange()"></textarea>
+          </div>
+        </div>
+
+        <!-- TAHAP 4: PENGALAMAN KERJA -->
+        <div class="wiz-step-pane" data-step="4">
+          <div id="list_experiences"></div>
+          <button type="button" class="btn-add-block" onclick="addArrayItem('experiences')">
+            + Tambah Pengalaman Kerja / Magang
+          </button>
+        </div>
+
+        <!-- TAHAP 5: RIWAYAT PENDIDIKAN -->
+        <div class="wiz-step-pane" data-step="5">
+          <div id="list_educations"></div>
+          <button type="button" class="btn-add-block" onclick="addArrayItem('educations')">
+            + Tambah Riwayat Pendidikan
+          </button>
+        </div>
+
+        <!-- TAHAP 6: KEAHLIAN (SKILLS & TOOLS) -->
+        <div class="wiz-step-pane" data-step="6">
+          <div class="dyn-card" style="margin-bottom:14px;background:#0f172a;border-color:#334155;">
+            <div style="font-size:12.5px;font-weight:700;color:#f8fafc;margin-bottom:4px;">
+              ⚡ Paket Keahlian Siap Pakai (1-Klik Isi Hard Skills, Tools & Soft Skills Sekaligus)
+            </div>
+            <div style="font-size:11.5px;color:#94a3b8;margin-bottom:8px;">
+              Pilih profesi Anda di bawah untuk otomatis mengisi rekomendasi keahlian berstandar ATS (tersedia Bahasa Inggris & Indonesia):
+            </div>
+            <div class="form-group" style="margin-bottom:0;">
+              <select id="pkgSkillSelect" onchange="if(this.value){ applySkillPackage(this.value); this.value=''; }" style="background:#1e293b;border-color:#475569;color:#f1f5f9;font-weight:600;">
+                <option value="">-- Pilih Paket Keahlian Sesuai Profesi Anda --</option>
+                <optgroup label="🇬🇧 GLOBAL / ENGLISH PROFESSIONS (HIGH-IMPACT ATS KEYWORDS)">
+                  <option value="en-software">💻 Software Engineering & Full-Stack (English)</option>
+                  <option value="en-data">📊 Data Analyst & Business Intelligence (English)</option>
+                  <option value="en-consulting">💼 Management Consulting & Corporate Finance (English)</option>
+                  <option value="en-marketing">📈 Digital Marketing, Growth & SEO/SEM (English)</option>
+                  <option value="en-design">🎨 UI/UX & Product Design (English)</option>
+                  <option value="en-freshgrad">🎓 Global Fresh Graduate & Management Trainee (English)</option>
+                </optgroup>
+                <optgroup label="🇮🇩 PROFESI POPULER INDONESIA (STANDAR BUMN & KORPORAT)">
+                  <option value="id-banking">🏦 Perbankan, Analisis Kredit & BUMN (Indonesia)</option>
+                  <option value="id-creative">🎨 Desain Grafis, Media & Brand Strategy (Indonesia)</option>
+                  <option value="id-operations">⚙️ Teknik Industri, PPIC & Supply Chain (Indonesia)</option>
+                  <option value="id-admin">📋 Administrasi Perkantoran, HR & Operasional (Indonesia)</option>
+                </optgroup>
+              </select>
+            </div>
+          </div>
+
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;flex-wrap:wrap;gap:8px;">
+            <div style="font-size:12px;font-weight:700;color:#cbd5e1;">
+              💡 Rekomendasi Chip Skill (+ Klik untuk Menambahkan ke Form):
+            </div>
+            <div class="skill-lang-bar">
+              <button type="button" class="skill-lang-pill active" data-lang="id" onclick="setSkillChipLanguage('id')">🇮🇩 Skill Indonesia</button>
+              <button type="button" class="skill-lang-pill" data-lang="en" onclick="setSkillChipLanguage('en')">🇬🇧 English Skills</button>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label>Keahlian Teknis Utama (Hard Skills) — pisahkan dengan koma</label>
+            <textarea id="inp_hardSkills" rows="2" placeholder="Contoh: Distributed Systems, Financial Modeling, atau Analisis Kredit..." oninput="onStaticInputChange()"></textarea>
+            <div id="chips_hard" class="skill-chips-wrap"></div>
+          </div>
+          <div class="form-group">
+            <label>Aplikasi, Software & Alat Kerja (Tools) — pisahkan dengan koma</label>
+            <textarea id="inp_toolsSkills" rows="2" placeholder="Contoh: Python, React, Power BI, Advanced Excel, Figma..." oninput="onStaticInputChange()"></textarea>
+            <div id="chips_tools" class="skill-chips-wrap"></div>
+          </div>
+          <div class="form-group">
+            <label>Keahlian Interpersonal (Soft Skills) — pisahkan dengan koma</label>
+            <textarea id="inp_softSkills" rows="2" placeholder="Contoh: Technical Leadership, Cross-Functional Collaboration, Problem Solving..." oninput="onStaticInputChange()"></textarea>
+            <div id="chips_soft" class="skill-chips-wrap"></div>
+          </div>
+        </div>
+
+        <!-- TAHAP 7: PROYEK & PENCAPAIAN UTAMA (KEY HIGHLIGHTS) -->
+        <div class="wiz-step-pane" data-step="7">
+          <div style="margin-bottom:14px;">
+            <label style="font-size:13px;color:#93c5fd;">🌟 Sorotan Pencapaian Utama (Key Highlights / Angka Kebanggaan)</label>
+            <div id="list_highlights"></div>
+            <button type="button" class="btn-add-block" onclick="addArrayItem('highlights')">+ Tambah Sorotan Pencapaian</button>
+          </div>
+          <div>
+            <label style="font-size:13px;color:#93c5fd;">🚀 Proyek Unggulan / Karya Portofolio</label>
+            <div id="list_projects"></div>
+            <button type="button" class="btn-add-block" onclick="addArrayItem('projects')">+ Tambah Proyek / Portofolio</button>
+          </div>
+        </div>
+
+        <!-- TAHAP 8: SERTIFIKASI & ORGANISASI -->
+        <div class="wiz-step-pane" data-step="8">
+          <div style="margin-bottom:14px;">
+            <label style="font-size:13px;color:#93c5fd;">🏅 Sertifikasi, Lisensi & Pelatihan</label>
+            <div id="list_certifications"></div>
+            <button type="button" class="btn-add-block" onclick="addArrayItem('certifications')">+ Tambah Sertifikasi / Pelatihan</button>
+          </div>
+          <div>
+            <label style="font-size:13px;color:#93c5fd;">🤝 Pengalaman Organisasi & Kepanitiaan</label>
+            <div id="list_organizations"></div>
+            <button type="button" class="btn-add-block" onclick="addArrayItem('organizations')">+ Tambah Pengalaman Organisasi</button>
+          </div>
+        </div>
+
+        <!-- TAHAP 9: BAHASA, PENGHARGAAN & MINAT -->
+        <div class="wiz-step-pane" data-step="9">
+          <div style="margin-bottom:14px;">
+            <label style="font-size:13px;color:#93c5fd;">🌍 Kemampuan Bahasa</label>
+            <div id="list_languages"></div>
+            <button type="button" class="btn-add-block" onclick="addArrayItem('languages')">+ Tambah Bahasa</button>
+          </div>
+          <div style="margin-bottom:14px;">
+            <label style="font-size:13px;color:#93c5fd;">🏆 Penghargaan & Prestasi Kejuaraan</label>
+            <div id="list_awards"></div>
+            <button type="button" class="btn-add-block" onclick="addArrayItem('awards')">+ Tambah Penghargaan</button>
+          </div>
+          <div class="form-group">
+            <label>Hobi, Minat & Aktivitas Positif (Opsional)</label>
+            <input type="text" id="inp_hobbies" placeholder="Contoh: Olahraga Lari, Membaca Buku Bisnis, Fotografi..." oninput="onStaticInputChange()">
+          </div>
+        </div>
+
+        <!-- TAHAP 10: PILIH TEMPLATE & CETAK -->
+        <div class="wiz-step-pane" data-step="10">
+          <p style="font-size:12.5px;color:#cbd5e1;margin-bottom:10px;">
+            🎉 Data Anda sudah siap! Silakan klik salah satu dari <strong>16 Template Lintas Platform</strong> (termasuk 6 Template ATS Profesional Tanpa Foto) di bawah untuk mengganti tampilan CV Anda secara instan:
+          </p>
+          <div id="wizStep10TemplateGrid" class="tpl-gallery-grid"></div>
+        </div>
+
+        <!-- FOOTER WIZARD PREV / NEXT -->
+        <div class="wiz-nav-footer">
+          <button type="button" id="btnWizPrev" class="btn-ui" onclick="prevWizardStep()">← Sebelumnya</button>
+          <button type="button" id="btnWizNext" class="btn-ui btn-primary-print" onclick="nextWizardStep()">Lanjut ke Tahap 2 →</button>
+        </div>
+      </div>
+
+      <!-- ==================================================================
+           VIEW 2: INTERACTIVE HRD CHAT INTERVIEWER ("TANYAKAN SEMUANYA")
+           ================================================================== -->
+      <div id="view-chat" class="app-panel-view">
+        <div class="chat-container">
+          <div class="chat-top-bar">
+            <strong>🤖 Asisten Wawancara CV Interaktif</strong>
+            <div style="display:flex;gap:8px;align-items:center;">
+              <span id="chatProgressBadge" style="font-size:11px;color:#6ee7b7;">Pertanyaan 1 dari 11</span>
+              <button type="button" class="btn-mini" onclick="initChatInterviewer()">Ulangi Tanya-Jawab</button>
+            </div>
+          </div>
+          <div id="chatMessagesBox" class="chat-messages"></div>
+          <form class="chat-input-bar" onsubmit="submitChatAnswer(event)">
+            <input type="text" id="chatUserInput" placeholder="Ketik jawaban Anda di sini..." autocomplete="off" />
+            <button type="button" class="btn-mini" onclick="skipChatQuestion()" title="Lewati pertanyaan ini">Lewati</button>
+            <button type="submit" class="btn-ui" style="background:var(--brand);border-color:var(--brand);color:#fff;">Kirim ↵</button>
+          </form>
+        </div>
+      </div>
+
+      <!-- ==================================================================
+           VIEW 3: GALERI 16 TEMPLATE LINTAS PLATFORM DUNIA
+           ================================================================== -->
+      <div id="view-templates" class="app-panel-view">
+        <div style="margin-bottom:10px;">
+          <h2 style="font-size:15px;margin-bottom:4px;">🎨 16 Template Terbaik dari Seluruh Platform Internet</h2>
+          <p style="font-size:12px;color:var(--text-muted);">
+            Tersedia <strong>6 Template ATS Profesional Tanpa Foto</strong> & 10 Template Modern/Kreatif. Klik untuk mengganti secara instan!
+          </p>
+        </div>
+
+        <div class="tpl-filter-bar">
+          <button type="button" class="tpl-filter-pill active" data-cat="all" onclick="filterTemplatesByCategory('all')">Semua (16)</button>
+          <button type="button" class="tpl-filter-pill" data-cat="ats-nophoto" onclick="filterTemplatesByCategory('ats-nophoto')">🚫📷 ATS Tanpa Foto (6)</button>
+          <button type="button" class="tpl-filter-pill" data-cat="ats" onclick="filterTemplatesByCategory('ats')">ATS Berfoto / BUMN (2)</button>
+          <button type="button" class="tpl-filter-pill" data-cat="creative" onclick="filterTemplatesByCategory('creative')">Canva / Figma / Behance (3)</button>
+          <button type="button" class="tpl-filter-pill" data-cat="modern" onclick="filterTemplatesByCategory('modern')">Enhancv / FlowCV / Novo (3)</button>
+          <button type="button" class="tpl-filter-pill" data-cat="executive" onclick="filterTemplatesByCategory('executive')">Internasional (1)</button>
+          <button type="button" class="tpl-filter-pill" data-cat="tech" onclick="filterTemplatesByCategory('tech')">IT / Developer (1)</button>
+        </div>
+
+        <div id="templateGalleryGrid" class="tpl-gallery-grid"></div>
+      </div>
+
+      <!-- ==================================================================
+           VIEW 4: GENERATOR & 6 TEMPLATE SURAT LAMARAN PEKERJAAN (COVER LETTER)
+           ================================================================== -->
+      <div id="view-coverletter" class="app-panel-view">
+        <div class="wiz-head-box" style="margin-bottom:12px;">
+          <h2>✉️ Studio Surat Lamaran Pekerjaan & Cover Letter</h2>
+          <p>Otomatis terhubung dengan identitas, pendidikan, dan pengalaman CV Anda • 1 Halaman A4 Siap Cetak</p>
+        </div>
+
+        <!-- AUTO GENERATOR SURAT LAMARAN PINTAR -->
+        <div class="score-banner" style="margin-bottom:14px;">
+          <div style="font-size:12px;font-weight:700;color:#e2e8f0;margin-bottom:6px;">
+            ✨ Buat Otomatis Isi Surat Lamaran dari Data CV Anda (1-Klik):
+          </div>
+          <div class="preset-bar" style="margin-bottom:6px;">
+            <button type="button" class="preset-btn" onclick="generateSmartCoverLetter('general')" style="border-color:#10b981;color:#6ee7b7;">🔓 Lamaran Umum (Tanpa Nama Perusahaan)</button>
+            <button type="button" class="preset-btn" onclick="generateSmartCoverLetter('bumn')">🏛️ Gaya Formal BUMN / Bank</button>
+            <button type="button" class="preset-btn" onclick="generateSmartCoverLetter('corporate')">💼 Gaya Korporat & Swasta</button>
+            <button type="button" class="preset-btn" onclick="generateSmartCoverLetter('freshgrad')">🎓 Gaya Fresh Graduate / MT</button>
+            <button type="button" class="preset-btn" onclick="generateSmartCoverLetter('english')">🌐 English Cover Letter</button>
+          </div>
+          <div style="font-size:11px;color:#93c5fd;">
+            💡 Pilih <strong>"🔓 Lamaran Umum (Tanpa Nama Perusahaan)"</strong> jika ingin surat lamaran fleksibel yang bisa dikirim ke perusahaan/instansi mana saja!
+          </div>
+        </div>
+
+        <!-- PILIH 6 TEMPLATE SURAT LAMARAN PROFESIONAL -->
+        <div style="margin-bottom:14px;">
+          <label style="font-size:12.5px;font-weight:700;color:#f8fafc;display:block;margin-bottom:8px;">
+            🎨 Pilih Desain Template Surat Lamaran Pekerjaan (6 Pilihan Profesional):
+          </label>
+          <div id="coverLetterGalleryGrid" class="tpl-gallery-grid"></div>
+        </div>
+
+        <!-- FORM DETAIL SURAT LAMARAN PEKERJAAN -->
+        <div class="arr-item-card" style="margin-bottom:12px;">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:10px;">
+            <div style="font-size:12.5px;font-weight:800;color:#93c5fd;">
+              📌 1. Tujuan Surat & Posisi yang Dilamar (Fleksibel / Opsional)
+            </div>
+            <button type="button" class="btn-mini" onclick="makeCoverLetterGeneral()" style="border-color:#10b981;color:#6ee7b7;" title="Hapus nama perusahaan di alamat tujuan & isi paragraf agar bisa melamar ke mana saja">
+              🔓 Kosongkan Nama Perusahaan (Buat Umum)
+            </button>
+          </div>
+          <div class="form-grid-2">
+            <div class="form-group">
+              <label>Kota & Tanggal Surat</label>
+              <input type="text" id="cl_cityDate" placeholder="Contoh: Jakarta, 14 Oktober 2026" oninput="onCoverLetterInputChange()">
+            </div>
+            <div class="form-group">
+              <label>Perihal / Hal Surat</label>
+              <input type="text" id="cl_subject" placeholder="Contoh: Lamaran Pekerjaan" oninput="onCoverLetterInputChange()">
+            </div>
+          </div>
+
+          <div class="form-grid-2">
+            <div class="form-group">
+              <label>Posisi / Jabatan yang Dilamar (Boleh Dikosongkan)</label>
+              <input type="text" id="cl_targetPosition" placeholder="Kosongkan jika umum, atau isi posisi..." oninput="onCoverLetterInputChange()">
+            </div>
+            <div class="form-group">
+              <label>Sumber Informasi Lowongan</label>
+              <input type="text" id="cl_jobSource" placeholder="Contoh: informasi lowongan pekerjaan" oninput="onCoverLetterInputChange()">
+            </div>
+          </div>
+
+          <div class="form-grid-2">
+            <div class="form-group">
+              <label>Kepada Yth. (Penerima Surat)</label>
+              <input type="text" id="cl_recipientTitle" placeholder="Contoh: Yth. Bapak/Ibu Pimpinan HRD / Personalia" oninput="onCoverLetterInputChange()">
+            </div>
+            <div class="form-group">
+              <label>Nama Perusahaan / Instansi (Opsional — Kosongkan Jika Umum)</label>
+              <div style="display:flex;gap:6px;">
+                <input type="text" id="cl_companyName" placeholder="Kosongkan agar bisa melamar ke mana saja..." oninput="onCoverLetterInputChange()">
+                <button type="button" class="btn-mini danger" onclick="makeCoverLetterGeneral()" title="Hapus Nama Perusahaan">✕</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label>Alamat / Tempat Tujuan (Default: "Di Tempat")</label>
+            <input type="text" id="cl_companyAddress" placeholder="Contoh: Di Tempat" oninput="onCoverLetterInputChange()">
+          </div>
+
+          <div class="form-group" style="margin-bottom:0;">
+            <label style="display:flex;align-items:center;gap:8px;cursor:pointer;color:#e2e8f0;">
+              <input type="checkbox" id="cl_showBioBlock" onchange="onCoverLetterInputChange()" checked style="width:auto;">
+              Tampilkan blok ringkasan Biodata Pelamar (Nama, TTL, Pendidikan, Telepon, Email, Alamat) di dalam surat
+            </label>
+          </div>
+        </div>
+
+        <div class="arr-item-card" style="margin-bottom:12px;">
+          <div style="font-size:12.5px;font-weight:800;color:#93c5fd;margin-bottom:10px;">
+            ✍️ 2. Isi Paragraf Surat Lamaran Pekerjaan
+          </div>
+          <div class="form-group">
+            <label>Salam Pembuka</label>
+            <input type="text" id="cl_salutation" placeholder="Contoh: Dengan hormat, / Dear Hiring Manager," oninput="onCoverLetterInputChange()">
+          </div>
+          <div class="form-group">
+            <label>Paragraf Pembuka (Tujuan Melamar & Informasi Lowongan)</label>
+            <textarea id="cl_opening" rows="3" oninput="onCoverLetterInputChange()"></textarea>
+          </div>
+          <div class="form-group">
+            <label>Paragraf Inti (Kompetensi, Pengalaman, Pendidikan & Nilai Tambah Anda)</label>
+            <textarea id="cl_body" rows="5" oninput="onCoverLetterInputChange()"></textarea>
+          </div>
+          <div class="form-group" style="margin-bottom:0;">
+            <label>Paragraf Penutup (Harapan Wawancara & Ucapan Terima Kasih)</label>
+            <textarea id="cl_closing" rows="3" oninput="onCoverLetterInputChange()"></textarea>
+          </div>
+        </div>
+
+        <div class="arr-item-card">
+          <div style="font-size:12.5px;font-weight:800;color:#93c5fd;margin-bottom:10px;">
+            📎 3. Lampiran Berkas & Tanda Tangan Pelamar
+          </div>
+          <div class="form-group">
+            <label>Daftar Berkas Lampiran (1 baris = 1 dokumen lampiran)</label>
+            <textarea id="cl_attachments" rows="5" placeholder="Curriculum Vitae (CV) Terbaru&#10;Ijazah & Transkrip Nilai Terakhir&#10;Sertifikat Kompetensi" oninput="onCoverLetterInputChange()"></textarea>
+          </div>
+          <div class="form-grid-2">
+            <div class="form-group" style="margin-bottom:0;">
+              <label>Salam Penutup Tanda Tangan</label>
+              <input type="text" id="cl_signOff" placeholder="Contoh: Hormat saya, / Sincerely," oninput="onCoverLetterInputChange()">
+            </div>
+            <div class="form-group" style="margin-bottom:0;">
+              <label>Upload Tanda Tangan Digital (PNG/JPG Transparan - Opsional)</label>
+              <div style="display:flex;gap:6px;align-items:center;">
+                <input type="file" accept="image/*" onchange="handleSignatureUpload(event)" style="font-size:11px;padding:5px;" />
+                <button type="button" class="btn-mini danger" onclick="removeSignature()" title="Hapus tanda tangan">Hapus</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+      </div>
+
+    </aside>
+
+    <!-- RIGHT PANEL: LIVE A4 CV & COVER LETTER PREVIEW -->
+    <main class="studio-right">
+      <div class="preview-toolbar">
+        <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
+          <div style="display:flex;background:#090d16;padding:3px;border-radius:8px;border:1px solid var(--border);">
+            <button type="button" id="btnDocModeCV" class="btn-mini" onclick="switchDocPreviewMode('cv')" style="background:var(--brand);color:#fff;border:none;padding:5px 10px;font-weight:700;">
+              📄 Lihat CV (1 Hal)
+            </button>
+            <button type="button" id="btnDocModeCL" class="btn-mini" onclick="switchDocPreviewMode('coverletter')" style="background:transparent;color:#94a3b8;border:none;padding:5px 10px;font-weight:700;">
+              ✉️ Lihat Surat Lamaran (1 Hal)
+            </button>
+          </div>
+          <div>
+            <div style="font-size:10px;color:var(--text-muted);">TEMPLATE AKTIF SAAT INI:</div>
+            <div id="activeTemplateBadge" class="preview-badge">CV: Kinobi & Glints Pro Indonesia</div>
+          </div>
+        </div>
+
+        <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
+          <select id="quickTemplateSelect" onchange="selectTemplate(this.value)" style="width:auto;padding:6px 10px;font-size:12px;">
+            <optgroup label="🚫📷 TEMPLATE CV ATS TANPA FOTO (100% ATS)">
+              <option value="harvard-ats">1. Harvard & Overleaf LaTeX Gold (Tanpa Foto)</option>
+              <option value="wharton-ats">2. Wharton & Stanford MBA Executive (Tanpa Foto)</option>
+              <option value="faang-ats">3. Google & FAANG Clean Corporate (Tanpa Foto)</option>
+              <option value="big4-ats">4. Deloitte & Big 4 Consulting Pro (Tanpa Foto)</option>
+              <option value="ats-polos-id">5. ATS Murni Profesional Indonesia (Tanpa Foto)</option>
+              <option value="mckinsey-finance">6. McKinsey & Wall Street Executive (Tanpa Foto)</option>
+            </optgroup>
+            <optgroup label="🎨 TEMPLATE CV BERFOTO / MODERN / KREATIF">
+              <option value="kinobi-id">7. Kinobi & Glints Pro Indonesia (ATS 98%)</option>
+              <option value="bumn-formal">8. BUMN & Perbankan Nusantara Formal</option>
+              <option value="canva-creative">9. Canva Creative Studio (2 Kolom Visual)</option>
+              <option value="figma-bento">10. Figma & Dribbble Bento UI (Modern Grid)</option>
+              <option value="enhancv-modern">11. Enhancv Impact & Highlights</option>
+              <option value="novoresume-exec">12. Novoresume Executive Hybrid</option>
+              <option value="flowcv-minimal">13. FlowCV & CakeResume Nordic</option>
+              <option value="europass-global">14. Zety & Europass International</option>
+              <option value="behance-bold">15. Behance Editorial Creative</option>
+              <option value="github-tech">16. GitHub & JSONResume Developer Tech</option>
+            </optgroup>
+          </select>
+
+          <select id="quickCoverLetterSelect" onchange="selectCoverLetterTemplate(this.value)" style="display:none;width:auto;padding:6px 10px;font-size:12px;">
+            <optgroup label="✉️ 6 TEMPLATE SURAT LAMARAN PEKERJAAN PROFESIONAL">
+              <option value="cl-bumn-formal">1. Standar Formal BUMN & Perbankan Indonesia</option>
+              <option value="cl-corporate-header">2. Executive Corporate Kop Surat Modern</option>
+              <option value="cl-harvard-ats">3. Harvard & McKinsey Classic Cover Letter (ATS)</option>
+              <option value="cl-modern-sidebar">4. Novoresume & Kinobi Accent Cover Letter</option>
+              <option value="cl-freshgrad-pro">5. Fresh Graduate & Management Trainee Pro</option>
+              <option value="cl-english-global">6. International English Cover Letter (Global)</option>
+            </optgroup>
+          </select>
+
+          <button type="button" class="btn-ui btn-primary-print" onclick="printCVDocument()">
+            🖨️ Cetak / Simpan PDF (1 Halaman)
+          </button>
+        </div>
+      </div>
+
+      <!-- MOUNT POINT LEMBAR A4 CV -->
+      <div id="cvPreviewMount"></div>
+    </main>
+
+  </div>
+
+  <!-- MODAL BANK INSPIRASI DESKRIPSI DIRI (SUMMARY LIBRARY) -->
+  <div id="summaryLibraryModal" class="app-modal-overlay">
+    <div class="app-modal-card">
+      <div class="app-modal-head">
+        <div>
+          <h2 style="font-size:16px;font-weight:800;color:#f8fafc;margin:0 0 3px 0;">
+            📚 Bank Inspirasi Deskripsi Diri (English & Indonesia)
+          </h2>
+          <p style="font-size:12px;color:#94a3b8;margin:0;">
+            Pilih dan gunakan langsung deskripsi diri yang dirancang khusus memikat HRD & ramah mesin ATS:
+          </p>
+        </div>
+        <button type="button" class="app-modal-close" onclick="toggleSummaryLibraryModal(false)">&times;</button>
+      </div>
+      <div id="summaryLibraryCards" class="summary-lib-grid"></div>
+    </div>
+  </div>
+
+  <script src="templates.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
