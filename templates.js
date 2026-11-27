@@ -1,5 +1,5 @@
 // ============================================================================
-// CV STUDIO PRO - MULTI-PLATFORM TEMPLATE ENGINE (12 TEMPLATES LINTAS PLATFORM)
+// CV STUDIO PRO - MULTI-PLATFORM TEMPLATE ENGINE (16 TEMPLATES LINTAS PLATFORM)
 // Mencakup gaya dari: Overleaf/Harvard, Kinobi/Glints, Canva, Figma/Dribbble,
 // Enhancv, Novoresume, FlowCV/CakeResume, Zety/Europass, BUMN Indonesia,
 // Behance Creative, McKinsey Finance, dan GitHub Tech.
@@ -300,6 +300,14 @@ function renderBullets(text, bulletClass = 'cv-bullets') {
     return `<p class="cv-desc-p">${esc(lines[0])}</p>`;
   }
   return `<ul class="${bulletClass}">${lines.map(l => `<li>${esc(l)}</li>`).join('')}</ul>`;
+}
+
+// Helper tanggal hari ini dalam format Indonesia, mis. "27 November 2026".
+// Dipakai sebagai tanggal default surat lamaran (dihitung saat runtime,
+// bukan hardcode) — dipakai juga oleh app.js (ensureCoverLetterDefaults).
+function formatTanggalIndonesia(date = new Date()) {
+  const bulan = ['Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'];
+  return `${date.getDate()} ${bulan[date.getMonth()]} ${date.getFullYear()}`;
 }
 
 // Helper pecah string koma menjadi array item
@@ -1992,7 +2000,7 @@ function renderCoverLetterTemplate(clTemplateId, data) {
   const font = s.fontFamily || "'Plus Jakarta Sans', sans-serif";
   const edu = data.educations?.[0] || {};
 
-  const cityDate = cl.cityDate !== undefined ? cl.cityDate.trim() : `${(p.location || 'Jakarta').split(',')[0].trim()}, 13 Oktober 2026`;
+  const cityDate = cl.cityDate !== undefined ? cl.cityDate.trim() : `${(p.location || 'Jakarta').split(',')[0].trim()}, ${formatTanggalIndonesia()}`;
   const subject = cl.subject !== undefined ? cl.subject.trim() : `Lamaran Pekerjaan — ${cl.targetPosition || p.jobTitle || 'Staf Profesional'}`;
   const recipientTitle = cl.recipientTitle !== undefined ? cl.recipientTitle.trim() : 'Yth. Bapak/Ibu Pimpinan HRD / Personalia';
   const companyName = (cl.companyName || '').trim();

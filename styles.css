@@ -1,5 +1,5 @@
 /* ============================================================================
-   CV STUDIO PRO - UI & 12 MULTI-PLATFORM A4 TEMPLATE STYLESHEET
+   CV STUDIO PRO - UI & 16 MULTI-PLATFORM A4 TEMPLATE STYLESHEET
    ============================================================================ */
 :root {
   --bg-app: #0f172a;
@@ -705,7 +705,7 @@ textarea:focus {
 }
 
 /* ============================================================================
-   A4 SINGLE-PAGE FRAME & 12 MULTI-PLATFORM TEMPLATE STYLES
+   A4 SINGLE-PAGE FRAME & 16 MULTI-PLATFORM TEMPLATE STYLES
    ============================================================================ */
 #cvPreviewMount {
   width: 210mm;
@@ -2715,6 +2715,524 @@ textarea:focus {
   color: #cbd5e1;
   line-height: 1.5;
   margin: 0 0 10px 0;
+}
+
+/* ============================================================================
+   PERBAIKAN AUDIT 27 NOV 2026 — ATURAN CSS YANG HILANG
+   Class-class di bawah ini dipakai di templates.js / app.js / index.html tapi
+   belum punya aturan di stylesheet ini, sehingga elemennya tampil tanpa gaya
+   (kolom template tidak terbentuk, tombol Hapus tampil seperti tombol biasa).
+   Aturan di sini mengikuti pola & palet template masing-masing yang sudah ada.
+   ============================================================================ */
+
+/* --- UI umum: tombol bahaya, kartu item dinamis, footer kartu template --- */
+.btn-mini.danger {
+  background: rgba(239, 68, 68, 0.15);
+  border-color: rgba(239, 68, 68, 0.4);
+  color: #fca5a5;
+}
+
+.btn-mini.danger:hover {
+  background: rgba(239, 68, 68, 0.3);
+  border-color: #ef4444;
+  color: #fecaca;
+}
+
+.arr-item-card {
+  background: #141e30;
+  border: 1px solid var(--border-ui);
+  border-radius: 9px;
+  padding: 12px;
+}
+
+.tpl-card-foot {
+  margin-top: auto;
+  padding-top: 10px;
+}
+
+.wiz-pill-txt {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* --- 1 & 11. HARVARD / MCKINSEY --- */
+.tpl-harvard .hv-subrow {
+  margin-top: 1px;
+}
+
+.tpl-harvard .hv-muted {
+  color: #6b7280;
+  font-weight: 400;
+}
+
+.tpl-harvard .hv-link {
+  color: var(--cv-accent, #1e40af);
+  font-weight: 600;
+}
+
+/* --- 2. KINOBI & GLINTS --- */
+.tpl-kinobi .kn-header-left {
+  flex: 1;
+  min-width: 0;
+}
+
+.tpl-kinobi .kn-contact-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.tpl-kinobi .kn-badge {
+  display: inline-block;
+  background: #eff6ff;
+  color: var(--cv-accent);
+  border: 1px solid #bfdbfe;
+  border-radius: 4px;
+  padding: 0 5px;
+  font-size: 8pt;
+  font-weight: 700;
+}
+
+.tpl-kinobi .kn-col {
+  min-width: 0;
+}
+
+.tpl-kinobi .kn-skill-group {
+  margin-bottom: 7px;
+}
+
+.tpl-kinobi .kn-tag-outline {
+  background: #ffffff;
+}
+
+.tpl-kinobi .kn-inline-list {
+  font-size: 8.8pt;
+  color: #334155;
+  margin: 3px 0 0;
+}
+
+.tpl-kinobi .kn-lang-list {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.tpl-kinobi .kn-link {
+  font-size: 8.6pt;
+  color: var(--cv-accent);
+  margin-top: 1px;
+}
+
+.tpl-kinobi .kn-mini-item {
+  margin-bottom: 6px;
+  font-size: 9pt;
+}
+
+.tpl-kinobi .kn-mini-desc {
+  font-size: 8.6pt;
+  color: #475569;
+  margin-top: 2px;
+}
+
+.tpl-kinobi .kn-muted {
+  color: #64748b;
+  font-weight: 400;
+}
+
+/* --- 3. CANVA CREATIVE --- */
+.tpl-canva .canva-side-sec {
+  min-width: 0;
+}
+
+.tpl-canva .canva-contact-list,
+.tpl-canva .canva-meta-list,
+.tpl-canva .canva-skill-bars {
+  display: flex;
+  flex-direction: column;
+}
+
+.tpl-canva .canva-ic {
+  flex-shrink: 0;
+  width: 14px;
+  text-align: center;
+}
+
+.tpl-canva .canva-lang-lvl {
+  font-weight: 700;
+  color: #ffffff;
+}
+
+.tpl-canva .canva-side-p {
+  font-size: 8.5pt;
+  line-height: 1.5;
+  margin: 0;
+}
+
+.tpl-canva .canva-main-sec {
+  margin-bottom: 12px;
+}
+
+.tpl-canva .canva-prj-item {
+  margin-bottom: 8px;
+}
+
+/* --- 4. FIGMA BENTO --- */
+.tpl-bento .bento-hero-card,
+.tpl-bento .bento-contact-card {
+  min-width: 0;
+}
+
+.tpl-bento .bento-contact-list {
+  display: flex;
+  flex-direction: column;
+}
+
+.tpl-bento .bento-summary {
+  font-size: 9pt;
+  color: #334155;
+  line-height: 1.5;
+  margin: 0;
+}
+
+.tpl-bento .bento-main-col,
+.tpl-bento .bento-side-col {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.tpl-bento .bento-exp-role {
+  font-size: 9.8pt;
+  color: #0f172a;
+}
+
+.tpl-bento .bento-exp-comp {
+  font-size: 8.6pt;
+  color: #64748b;
+  margin-top: 1px;
+}
+
+.tpl-bento .bento-prj-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+
+.tpl-bento .bento-prj-box {
+  background: #f8fafc;
+  border: 1px solid #e2e8f0;
+  border-radius: 8px;
+  padding: 8px 10px;
+}
+
+.tpl-bento .bento-prj-title {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  font-weight: 800;
+  font-size: 9.2pt;
+  color: #0f172a;
+}
+
+.tpl-bento .bento-prj-role {
+  font-size: 8.6pt;
+  font-weight: 600;
+  color: var(--cv-accent);
+  margin-top: 2px;
+}
+
+.tpl-bento .bento-sub-label {
+  font-size: 8pt;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: #475569;
+  margin: 6px 0 4px;
+}
+
+.tpl-bento .bento-edu-item {
+  margin-bottom: 7px;
+  font-size: 8.8pt;
+  line-height: 1.45;
+}
+
+.tpl-bento .bento-edu-item small {
+  color: #64748b;
+}
+
+/* --- 5. ENHANCV --- */
+.tpl-enhancv .eh-head-text {
+  flex: 1;
+  min-width: 0;
+}
+
+.tpl-enhancv .eh-main,
+.tpl-enhancv .eh-side {
+  min-width: 0;
+}
+
+.tpl-enhancv .eh-sec {
+  margin-bottom: 10px;
+}
+
+.tpl-enhancv .eh-role-txt {
+  font-size: 9.8pt;
+  color: #0f172a;
+}
+
+.tpl-enhancv .eh-date {
+  font-size: 8.6pt;
+  font-weight: 700;
+  color: #475569;
+  white-space: nowrap;
+}
+
+.tpl-enhancv .eh-side-item {
+  margin-bottom: 7px;
+  font-size: 8.8pt;
+  line-height: 1.45;
+}
+
+.tpl-enhancv .eh-lang-row {
+  display: flex;
+  justify-content: space-between;
+  font-size: 8.8pt;
+  margin-bottom: 3px;
+}
+
+/* --- 6. NOVORESUME --- */
+.tpl-novo .nv-banner-main {
+  flex: 1;
+  min-width: 0;
+}
+
+.tpl-novo .nv-left,
+.tpl-novo .nv-right {
+  min-width: 0;
+}
+
+.tpl-novo .nv-gpa {
+  font-size: 8.6pt;
+  color: #475569;
+  margin-top: 2px;
+}
+
+.tpl-novo .nv-side-item {
+  margin-bottom: 7px;
+  font-size: 8.8pt;
+  line-height: 1.45;
+}
+
+.tpl-novo .nv-sub-sec {
+  margin-top: 7px;
+}
+
+/* --- 7. FLOWCV --- */
+.tpl-flowcv .fl-left-col,
+.tpl-flowcv .fl-right-col {
+  min-width: 0;
+}
+
+.tpl-flowcv .fl-sec-label {
+  font-size: 9pt;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--cv-accent);
+}
+
+.tpl-flowcv .fl-loc {
+  font-size: 8.5pt;
+  color: #64748b;
+  margin-top: 2px;
+}
+
+.tpl-flowcv .fl-gpa {
+  font-size: 8.6pt;
+  color: #475569;
+  margin-top: 2px;
+}
+
+.tpl-flowcv .fl-skill-line {
+  font-size: 9pt;
+  margin-bottom: 3px;
+}
+
+/* --- 8. EUROPASS --- */
+.tpl-europass .eu-top {
+  margin-bottom: 10px;
+}
+
+.tpl-europass .eu-header-info {
+  flex: 1;
+  min-width: 0;
+}
+
+.tpl-europass .eu-role {
+  font-size: 10.5pt;
+  font-weight: 700;
+  color: #334155;
+  margin-top: 2px;
+}
+
+.tpl-europass .eu-contacts {
+  font-size: 8.6pt;
+  color: #475569;
+  margin-top: 3px;
+}
+
+.tpl-europass .eu-meta {
+  font-size: 8.5pt;
+  color: #64748b;
+  margin-top: 3px;
+}
+
+.tpl-europass .eu-item-body {
+  min-width: 0;
+}
+
+/* --- 9. BUMN --- */
+.tpl-bumn .bumn-bio-table {
+  flex: 1;
+  min-width: 0;
+}
+
+.tpl-bumn .bumn-item {
+  margin-bottom: 7px;
+}
+
+.tpl-bumn .bumn-sub {
+  font-size: 8.6pt;
+  color: #475569;
+  margin-top: 1px;
+}
+
+/* --- 10. BEHANCE --- */
+.tpl-behance .bh-header-left {
+  flex: 1;
+  min-width: 0;
+}
+
+.tpl-behance .bh-col-main,
+.tpl-behance .bh-col-side {
+  min-width: 0;
+}
+
+.tpl-behance .bh-sec {
+  margin-bottom: 11px;
+}
+
+.tpl-behance .bh-item {
+  margin-bottom: 8px;
+}
+
+.tpl-behance .bh-comp {
+  font-size: 8.8pt;
+  font-weight: 600;
+  color: #475569;
+  margin-top: 1px;
+}
+
+.tpl-behance .bh-side-block {
+  margin-bottom: 8px;
+  font-size: 8.8pt;
+  line-height: 1.45;
+}
+
+/* --- 12. GITHUB TECH --- */
+.tpl-github .gh-sec {
+  margin-bottom: 10px;
+}
+
+.tpl-github .gh-stack-grid {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: 8.8pt;
+}
+
+.tpl-github .gh-key {
+  font-family: monospace;
+  font-weight: 700;
+  color: #0f172a;
+  margin-right: 4px;
+}
+
+.tpl-github .gh-code-soft {
+  background: #eff6ff;
+  color: #1e40af;
+  border-color: #bfdbfe;
+}
+
+.tpl-github .gh-item {
+  margin-bottom: 7px;
+}
+
+.tpl-github .gh-at {
+  color: #475569;
+  font-weight: 600;
+}
+
+.tpl-github .gh-date {
+  font-size: 8.2pt;
+  color: #64748b;
+  white-space: nowrap;
+}
+
+.tpl-github .gh-repo-name {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  font-weight: 800;
+  font-size: 9.2pt;
+}
+
+.tpl-github .gh-repo-meta {
+  font-size: 8.4pt;
+  color: #475569;
+  margin-top: 2px;
+}
+
+/* --- 13. WHARTON --- */
+.tpl-wharton .wh-hl-item {
+  font-size: 9pt;
+  line-height: 1.45;
+}
+
+.tpl-wharton .wh-loc {
+  color: #475569;
+  font-weight: 600;
+}
+
+/* --- 14. FAANG --- */
+.tpl-faang .fg-loc {
+  color: #64748b;
+}
+
+.tpl-faang .fg-sk-val {
+  font-size: 9pt;
+  color: #1e293b;
+}
+
+/* --- 15. BIG 4 --- */
+.tpl-big4 .b4-comp-cell {
+  min-width: 0;
+  overflow-wrap: break-word;
+}
+
+/* --- SURAT LAMARAN --- */
+.cl-tpl-bumn .cl-bumn-toprow {
+  border-bottom: 1.5px solid var(--cv-accent, #1e40af);
+  padding-bottom: 10px;
+}
+
+.cl-bumn-meta {
+  font-size: calc(9.6pt * var(--cv-scale, 1));
+  line-height: 1.5;
+}
+
+.cl-bio-val {
+  color: #0f172a;
 }
 
 /* ============================================================================

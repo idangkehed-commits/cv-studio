@@ -786,7 +786,7 @@ const WIZARD_STEPS = [
   { num: 7, key: 'projects', title: 'Proyek & Pencapaian Utama', icon: '🚀', subtitle: 'Portofolio unggulan & 3 sorotan angka pencapaian' },
   { num: 8, key: 'certs', title: 'Sertifikasi & Organisasi', icon: '🏅', subtitle: 'Sertifikat kompetensi, pelatihan & kepemimpinan' },
   { num: 9, key: 'extras', title: 'Bahasa, Penghargaan & Minat', icon: '🌍', subtitle: 'Kemampuan bahasa, prestasi juara & hobi relevan' },
-  { num: 10, key: 'template', title: 'Pilih Template & Unduh PDF', icon: '🎨', subtitle: 'Coba 12 template lintas platform & cetak CV A4' }
+  { num: 10, key: 'template', title: 'Pilih Template & Unduh PDF', icon: '🎨', subtitle: 'Coba 16 template lintas platform & cetak CV A4' }
 ];
 
 // Pertanyaan Mode Chat Interaktif (Tanya-Jawab Satu Per Satu)
@@ -832,7 +832,7 @@ function loadInitialData() {
   try {
     const saved = localStorage.getItem(STORAGE_KEY);
     if (saved) {
-      cvData = JSON.parse(saved);
+      cvData = normalizeCVData(JSON.parse(saved));
       ensureCoverLetterDefaults();
       return;
     }
@@ -850,7 +850,7 @@ function ensureCoverLetterDefaults() {
   if (!cvData.coverLetter) {
     cvData.coverLetter = {
       templateId: 'cl-bumn-formal',
-      cityDate: `${(p.location || 'Jakarta').split(',')[0].trim()}, 13 Oktober 2026`,
+      cityDate: `${(p.location || 'Jakarta').split(',')[0].trim()}, ${formatTanggalIndonesia()}`,
       subject: `Lamaran Pekerjaan${p.jobTitle ? ` — ${p.jobTitle}` : ''}`,
       targetPosition: p.jobTitle || '',
       jobSource: 'informasi lowongan pekerjaan',
@@ -1024,6 +1024,8 @@ function setVal(id, val) {
 }
 
 function onStaticInputChange() {
+  // Pengaman: cvData harus selalu punya struktur lengkap, apa pun sumbernya.
+  cvData = normalizeCVData(cvData);
   cvData.settings.lang = document.getElementById('inp_lang')?.value || 'id';
   cvData.settings.targetIndustry = document.getElementById('inp_industry')?.value || '';
   cvData.settings.fontFamily = document.getElementById('inp_fontFamily')?.value || "'Plus Jakarta Sans', sans-serif";
@@ -1573,7 +1575,7 @@ function submitChatAnswer(e) {
     } else {
       chatHistory.push({
         sender: 'bot',
-        text: '🎉 **Luar biasa! Seluruh data CV Anda sudah lengkap dan terformat secara profesional di sebelah kanan!**\n\nSekarang Anda bisa memilih **12 Template Lintas Platform** di tab Galeri Template atau langsung klik tombol **Cetak / Download PDF** di pojok kanan atas.'
+        text: '🎉 **Luar biasa! Seluruh data CV Anda sudah lengkap dan terformat secara profesional di sebelah kanan!**\n\nSekarang Anda bisa memilih **16 Template Lintas Platform** di tab Galeri Template atau langsung klik tombol **Cetak / Download PDF** di pojok kanan atas.'
       });
     }
   } else {
@@ -1592,15 +1594,25 @@ function submitChatAnswer(e) {
 }
 
 function skipChatQuestion() {
-  if (chatStepIndex < CHAT_QUESTIONS.length - 1) {
-    chatStepIndex++;
+  if (chatStepIndex >= CHAT_QUESTIONS.length) return;
+  chatStepIndex++;
+  if (chatStepIndex < CHAT_QUESTIONS.length) {
     chatHistory.push({
       sender: 'bot',
       text: `Baik, kita lewati langkah tersebut.\n\n${CHAT_QUESTIONS[chatStepIndex].q}`
     });
-    renderChatMessages();
-    updateChatPlaceholder();
+  } else {
+    // Pertanyaan terakhir dilewati: wawancara selesai, tampilkan pesan
+    // penutup yang sama seperti saat pertanyaan terakhir dijawab.
+    chatHistory.push({
+      sender: 'bot',
+      text: '🎉 **Luar biasa! Seluruh data CV Anda sudah lengkap dan terformat secara profesional di sebelah kanan!**\n\nSekarang Anda bisa memilih **16 Template Lintas Platform** di tab Galeri Template atau langsung klik tombol **Cetak / Download PDF** di pojok kanan atas.'
+    });
   }
+  renderFormInputsFromData();
+  updateCVPreview();
+  renderChatMessages();
+  updateChatPlaceholder();
 }
 
 function applyChatAnswerToCV(qObj, answer) {
@@ -2128,11 +2140,11 @@ function loadPresetProfile(profileKey) {
   updateCVPreview();
 }
 
-function resetBlankCVForInterview() {
-  const currentTpl = cvData?.settings?.templateId || 'kinobi-id';
-  cvData = {
+// Struktur data CV kosong (dipakai reset & sebagai default normalisasi impor).
+function getBlankCVData(templateId = 'kinobi-id') {
+  return {
     settings: {
-      templateId: currentTpl,
+      templateId,
       accentColor: '#1e40af',
       fontFamily: "'Plus Jakarta Sans', sans-serif",
       fontSize: 'normal',
@@ -2166,6 +2178,31 @@ function resetBlankCVForInterview() {
     awards: [],
     hobbies: ''
   };
+}
+
+// Normalisasi data CV hasil impor / localStorage: gabungkan ke struktur kosong
+// supaya field yang dipakai render & form (settings, personal, skills, dst.)
+// selalu ada. Tanpa ini, JSON impor tanpa `settings`/`skills` membuat
+// onStaticInputChange melempar TypeError dan semua input berhenti merespons.
+function normalizeCVData(data) {
+  const base = getBlankCVData(data?.settings?.templateId || 'kinobi-id');
+  if (!data || typeof data !== 'object' || Array.isArray(data)) return base;
+  const isObj = v => v && typeof v === 'object' && !Array.isArray(v);
+  if (isObj(data.settings)) base.settings = { ...base.settings, ...data.settings };
+  if (isObj(data.personal)) base.personal = { ...base.personal, ...data.personal };
+  if (isObj(data.skills)) base.skills = { ...base.skills, ...data.skills };
+  if (isObj(data.coverLetter)) base.coverLetter = data.coverLetter;
+  ['highlights', 'experiences', 'educations', 'projects', 'certifications', 'organizations', 'languages', 'awards'].forEach(key => {
+    if (Array.isArray(data[key])) base[key] = data[key];
+  });
+  if (typeof data.summary === 'string') base.summary = data.summary;
+  if (typeof data.hobbies === 'string') base.hobbies = data.hobbies;
+  return base;
+}
+
+function resetBlankCVForInterview() {
+  const currentTpl = cvData?.settings?.templateId || 'kinobi-id';
+  cvData = getBlankCVData(currentTpl);
   renderFormInputsFromData();
   initChatInterviewer();
   showWizardStep(1);
@@ -2198,7 +2235,8 @@ function importCVJson(event) {
     try {
       const parsed = JSON.parse(e.target.result);
       if (parsed && parsed.personal) {
-        cvData = parsed;
+        cvData = normalizeCVData(parsed);
+        ensureCoverLetterDefaults();
         renderFormInputsFromData();
         renderTemplateGallery();
         updateCVPreview();
